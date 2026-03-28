@@ -3,6 +3,7 @@ package com.example.backend;
 import com.example.ejb.Beneficio;
 import com.example.ejb.BeneficioEjbService;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -58,6 +59,7 @@ public class BeneficioController {
     }
 
     @PostMapping("/transferencia")
+    @Transactional
     public ResponseEntity<String> transferir(@RequestBody TransferenciaDTO dto) {
         try {
             ejbService.transfer(dto.fromId(), dto.toId(), dto.amount());

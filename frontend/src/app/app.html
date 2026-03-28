@@ -1,0 +1,46 @@
+<div style="max-width: 800px; margin: 40px auto; font-family: sans-serif; color: #333;">
+  <h2>Painel de Benefícios 🚀</h2>
+
+  <div *ngIf="mensagem" [ngStyle]="{'background-color': sucesso ? '#d4edda' : '#f8d7da', 'color': sucesso ? '#155724' : '#721c24'}" style="padding: 12px; border-radius: 4px; margin-bottom: 20px;">
+    {{ mensagem }}
+  </div>
+
+  <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+    <thead>
+      <tr style="background-color: #f4f4f4; border-bottom: 2px solid #ddd;">
+        <th style="padding: 12px; text-align: left;">ID</th>
+        <th style="padding: 12px; text-align: left;">Conta/Benefício</th>
+        <th style="padding: 12px; text-align: left;">Saldo (R$)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let b of beneficios" style="border-bottom: 1px solid #eee;">
+        <td style="padding: 12px;">{{ b.id }}</td>
+        <td style="padding: 12px;">{{ b.nome }}</td>
+        <td style="padding: 12px; font-weight: bold;">{{ b.valor }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="background-color: #f9f9f9; padding: 20px; border-radius: 8px; border: 1px solid #ddd;">
+    <h3 style="margin-top: 0;">Nova Transferência</h3>
+    
+    <div style="display: flex; gap: 15px; align-items: flex-end;">
+      <div style="flex: 1;">
+        <label style="display: block; font-size: 14px; margin-bottom: 5px;">Conta Origem (ID):</label>
+        <input type="number" [(ngModel)]="transferencia.fromId" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+      </div>
+      <div style="flex: 1;">
+        <label style="display: block; font-size: 14px; margin-bottom: 5px;">Conta Destino (ID):</label>
+        <input type="number" [(ngModel)]="transferencia.toId" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+      </div>
+      <div style="flex: 1;">
+        <label style="display: block; font-size: 14px; margin-bottom: 5px;">Valor (R$):</label>
+        <input type="number" [(ngModel)]="transferencia.amount" style="width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;">
+      </div>
+      <button (click)="realizarTransferencia()" style="padding: 10px 20px; background-color: #0056b3; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+        Transferir
+      </button>
+    </div>
+  </div>
+</div>
