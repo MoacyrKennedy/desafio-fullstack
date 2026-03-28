@@ -2,6 +2,8 @@ package com.example.backend;
 
 import com.example.ejb.Beneficio;
 import com.example.ejb.BeneficioEjbService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -10,7 +12,8 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/v1/beneficios")
-@CrossOrigin(origins = "*") // Necessário para o frontend Angular conseguir consumir
+@CrossOrigin(origins = "*")
+@Tag(name = "Benefícios", description = "API para gestão de benefícios e operações de transferência")
 public class BeneficioController {
 
     private final BeneficioRepository repository;
@@ -22,11 +25,13 @@ public class BeneficioController {
     }
 
     @GetMapping
+    @Operation(summary = "Lista todos os benefícios", description = "Retorna a lista completa de benefícios cadastrados no banco H2")
     public List<Beneficio> listarTodos() {
         return repository.findAll();
     }
 
     @GetMapping("/{id}")
+    @Operation(summary = "Busca um benefício por ID")
     public ResponseEntity<Beneficio> buscarPorId(@PathVariable Long id) {
         return repository.findById(id)
             .map(ResponseEntity::ok)
@@ -34,13 +39,14 @@ public class BeneficioController {
     }
 
     @PostMapping
+    @Operation(summary = "Cria um novo benefício")
     public Beneficio criar(@RequestBody Beneficio beneficio) {
-        // Garante que é uma inserção
         beneficio.setId(null); 
         return repository.save(beneficio);
     }
 
     @PutMapping("/{id}")
+    @Operation(summary = "Atualiza um benefício existente")
     public ResponseEntity<Beneficio> atualizar(@PathVariable Long id, @RequestBody Beneficio beneficio) {
         if (!repository.existsById(id)) {
             return ResponseEntity.notFound().build();
@@ -50,6 +56,7 @@ public class BeneficioController {
     }
 
     @DeleteMapping("/{id}")
+    @Operation(summary = "Remove um benefício")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
         if (!repository.existsById(id)) {
             return ResponseEntity.notFound().build();
@@ -60,6 +67,8 @@ public class BeneficioController {
 
     @PostMapping("/transferencia")
     @Transactional
+    @Operation(summary = "Realiza transferência entre benefícios", 
+               description = "Executa a lógica de negócio no EJB com validação de saldo e controle de concorrência")
     public ResponseEntity<String> transferir(@RequestBody TransferenciaDTO dto) {
         try {
             ejbService.transfer(dto.fromId(), dto.toId(), dto.amount());
