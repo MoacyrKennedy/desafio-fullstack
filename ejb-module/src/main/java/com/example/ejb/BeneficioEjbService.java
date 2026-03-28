@@ -1,6 +1,8 @@
 package com.example.ejb;
 
 import jakarta.ejb.Stateless;
+import jakarta.ejb.TransactionAttribute;
+import jakarta.ejb.TransactionAttributeType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import java.math.BigDecimal;
@@ -11,15 +13,36 @@ public class BeneficioEjbService {
     @PersistenceContext
     private EntityManager em;
 
+    @TransactionAttribute(TransactionAttributeType.REQUIRED)
     public void transfer(Long fromId, Long toId, BigDecimal amount) {
-        Beneficio from = em.find(Beneficio.class, fromId);
-        Beneficio to   = em.find(Beneficio.class, toId);
+        if (fromId == null || toId == null) {
+            throw new IllegalArgumentException("Os IDs de origem e destino não podem ser nulos.");
+        }
 
-        // BUG: sem validações, sem locking, pode gerar saldo negativo e lost update
-        from.setValor(from.getValor().subtract(amount));
-        to.setValor(to.getValor().add(amount));
+        if (fromId.equals(toId)) {
+            throw new IllegalArgumentException("A conta de origem não pode ser igual à de destino.");
+        }
 
-        em.merge(from);
-        em.merge(to);
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("O valor da transferência precisa ser maior que zero.");
+        }
+
+        Beneficio origem = em.find(Beneficio.class, fromId);
+        Beneficio destino = em.find(Beneficio.class, toId);
+
+        if (origem == null) {
+            throw new IllegalArgumentException("Benefício de origem não encontrado.");
+        }
+
+        if (destino == null) {
+            throw new IllegalArgumentException("Benefício de destino não encontrado.");
+        }
+
+        if (origem.getValor().compareTo(amount) < 0) {
+            throw new RuntimeException("Saldo insuficiente na conta de origem.");
+        }
+
+        origem.setValor(origem.getValor().subtract(amount));
+        destino.setValor(destino.getValor().add(amount));
     }
 }
